@@ -7,6 +7,7 @@ EcoMind.AI is a lightweight, responsive static website that helps people find pr
 ## What it does
 
 - Offers seven reuse projects and recycling guidance for plastic, textiles, paper, glass, metal, wood, and rope/cordage.
+- Provides item-specific offline starter guides for common household waste, food scraps, textiles, electronics, and specialty items.
 - Accepts a written description or a selected material.
 - Lets visitors describe an item or submit a JPG, PNG, or WebP image (up to 4 MB) for tailored suggestions when the API is configured.
 - Tracks reused and recycled items, estimated waste diverted, and estimated CO2 avoided.
@@ -15,7 +16,7 @@ EcoMind.AI is a lightweight, responsive static website that helps people find pr
 
 ## How it works
 
-The frontend is plain HTML, CSS, and JavaScript. When configured, it sends a description and optional image to a Cloudflare Worker that calls Workers AI and returns structured, object-specific suggestions. The Worker keeps the AI binding on the server and never exposes a provider key in browser code. AI suggestions are generated from the provided item; they are not live Google search results and currently do not include citations. Without the Worker URL, the site offers built-in material ideas, locally prepared guidance for common objects such as phones, laptops, batteries, chargers, shoes, books, toys, furniture, tires, bags, boxes, pallets, and mattresses, and clearly labeled general starter guidance for other text descriptions. Photo identification requires the online AI service. The dashboard is local to each browser and is not shared between devices. CO2 figures are demonstration estimates, not independently verified measurements. Recycling guidance is general; visitors should check local rules.
+The frontend is plain HTML, CSS, and JavaScript. When configured, it sends a description and optional image to a Cloudflare Worker that calls Workers AI and returns structured, object-specific suggestions. The Worker keeps the AI binding on the server and never exposes a provider key in browser code. AI suggestions are generated from the provided item; they are not live Google search results and currently do not include citations. Without the Worker URL, the site offers built-in material ideas, curated offline guides in `item-guides.js` for common paper, glass, metal, textile, food, electronics, and plastic items, and clearly labeled general starter guidance for other text descriptions. Photo identification requires the online AI service. The dashboard is local to each browser and is not shared between devices. CO2 figures are demonstration estimates, not independently verified measurements. Recycling guidance is general; visitors should check local rules.
 
 Google Fonts are loaded from Google's font CDN. If that service is unavailable, the page falls back to system fonts.
 
@@ -26,6 +27,7 @@ Google Fonts are loaded from Google's font CDN. If that service is unavailable, 
 | `index.html` | Page content and structure |
 | `styles.css` | Responsive layout, colors, and visual styles |
 | `app.js` | Material ideas, form behavior, photo preview, and browser-local dashboard |
+| `item-guides.js` | Curated offline reuse and disposal guides matched to common item descriptions |
 | `api-config.js` | Public Worker URL configuration; leave blank until the API is deployed |
 | `worker/src/index.js` | Cloudflare Worker API, input validation, AI call, and response normalization |
 | `worker/wrangler.jsonc` | Worker AI binding, allowed origins, and request rate limit |

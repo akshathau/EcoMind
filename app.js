@@ -85,6 +85,8 @@ function phoneFallback(){return {source:"offline",itemName:"Older mobile phone",
 function localSpecificAdvice(text){
   const value=String(text||"").toLowerCase();
   if(/\b(phone|smartphone|cell\s?phone|mobile\s?(phone|handset))\b/.test(value))return phoneFallback();
+  const wasteGuide=(window.ECOMIND_ITEM_GUIDES||[]).find(guide=>guide.pattern.test(value));
+  if(wasteGuide)return {source:"offline",itemName:wasteGuide.itemName,category:wasteGuide.category,confidence:"medium",clarificationQuestion:"These are curated starter ideas. Confirm the item's condition and material, and check local collection rules.",ideas:wasteGuide.ideas,recycling:wasteGuide.recycling};
   const items=[
     {pattern:/\b(carry bag|tote bag|reusable bag|fabric shopping bag)\b/,name:"Reusable carry bag",category:"Household items",ideas:[
       ["Wash and use it again","A clean carry bag can replace disposable bags for shopping, library trips, or carrying everyday items.","Check its care label and wash it if needed.","Inspect the handles and seams for loose stitching.","Let it dry fully before folding.","Keep it near your usual shopping bags so it gets reused.","Do not use a bag with unsafe damage to carry heavy items."],
