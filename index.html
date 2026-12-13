@@ -62,8 +62,8 @@
             <textarea id="description" rows="3" placeholder="e.g. An empty plastic bottle, old cotton t-shirt, glass pasta jar…"></textarea>
           </div>
           <div class="tab-panel hidden" id="photoPanel">
-            <label class="upload-zone" for="photoInput"><span class="upload-icon">↑</span><strong>Choose a photo to get started</strong><span>JPG, PNG or WEBP · up to 10 MB</span><input id="photoInput" type="file" accept="image/*"><img id="photoPreview" alt="Selected item preview" class="photo-preview hidden"></label>
-            <p class="photo-note">Photo selection is for preview. Add a description or choose a material so this starter site can suggest matching ideas.</p>
+            <label class="upload-zone" for="photoInput"><span class="upload-icon">↑</span><strong>Choose a photo to get started</strong><span>JPG, PNG or WEBP · up to 4 MB</span><input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp"><img id="photoPreview" alt="Selected item preview" class="photo-preview hidden"></label>
+            <p class="photo-note">When AI suggestions are connected, the selected photo is sent to Cloudflare for analysis. It is not saved by EcoMind. You can also describe the item instead.</p>
           </div>
           <div class="field-row"><label class="field-wrap"><span class="field-label">MATERIAL <span class="optional">OPTIONAL</span></span><select id="material"><option value="">Choose a material</option><option value="plastic">Plastic</option><option value="textile">Clothing & textiles</option><option value="paper">Paper & cardboard</option><option value="glass">Glass</option><option value="metal">Metal</option><option value="wood">Wood</option></select></label><label class="field-wrap"><span class="field-label">CONDITION <span class="optional">OPTIONAL</span></span><select id="condition"><option value="good">Usable / clean</option><option value="worn">Worn / damaged</option><option value="unsure">Not sure</option></select></label></div>
           <button class="button button-green submit-button" type="submit">Find ideas for my item <span aria-hidden="true">↗</span></button>
@@ -80,6 +80,7 @@
 
   <footer class="site-footer"><a class="brand footer-brand" href="#home"><span class="brand-mark">e</span><span>ecomind</span></a><span>Make room for better things. © <span id="year"></span> EcoMind</span><a href="#home">Back to top ↑</a></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="api-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

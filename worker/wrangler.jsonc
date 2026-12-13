@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ecomind-suggestions-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-13",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    {
+      "name": "SUGGESTION_LIMITER",
+      "namespace_id": "824601",
+      "simple": { "limit": 8, "period": 60 }
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://akshathau.github.io,http://localhost:8000,http://127.0.0.1:8000"
+  }
+}
