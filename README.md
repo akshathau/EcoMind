@@ -6,7 +6,7 @@ EcoMind.AI is a lightweight, responsive static website that helps people find pr
 
 ## What it does
 
-- Suggests reuse ideas and recycling guidance for plastic, textiles, paper, glass, metal, and wood.
+- Offers five reuse projects and recycling guidance for plastic, textiles, paper, glass, metal, and wood.
 - Accepts a written description or a selected material.
 - Lets visitors describe an item or submit a JPG, PNG, or WebP image (up to 4 MB) for tailored suggestions when the API is configured.
 - Tracks reused and recycled items, estimated waste diverted, and estimated CO2 avoided.
