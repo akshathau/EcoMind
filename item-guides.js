@@ -199,6 +199,14 @@ window.ECOMIND_ITEM_GUIDES = [
     ], recycling:{method:"Use a bulb take-back or hazardous-waste point that accepts the specific bulb type.",caution:"Do not assume bulbs belong in glass recycling; collection rules vary by bulb type."}
   },
   {
+    pattern: /\b(plastic wrap|cling film|cling wrap|stretch film|food wrap)\b/i,
+    itemName: "Plastic wrap / cling film", category: "Flexible plastic",
+    ideas: [
+      {title:"Reuse a clean unused piece for a seed tray",description:"A clean, unused offcut can act as a short-term humidity cover while seeds sprout.",tools:["Clean unused plastic wrap","Seed tray"],steps:["Drape the wrap loosely over a seed tray, leaving a small opening for airflow.","Check the tray daily and remove the cover as soon as seedlings appear.","Reuse the offcut for another short seed-starting session if it remains clean and intact."],safety:"Keep plastic away from children and pets, do not seal seedlings airtight, and never place it near heat or a flame."},
+      {title:"Use clean wrap to cover a craft palette",description:"A clean unused piece can keep non-food craft paint from drying during a short project break.",tools:["Clean unused plastic wrap","Craft palette"],steps:["Stretch a small piece over a non-food craft palette between sessions.","Remove it before using the palette again and keep the wrap away from children.","Reuse it only while clean and intact; dispose of paint-contaminated wrap according to local rules."],safety:"Never reuse used food wrap to cover food, and keep film away from heat and flames."}
+    ], recycling:{method:"Use only a collection point that specifically accepts clean, dry flexible film.",caution:"Used cling film is often not accepted in curbside recycling, especially when it has food residue. Check local instructions before disposal."}
+  },
+  {
     pattern: /\b(pet\s+(?:water\s+and\s+)?soda bottles?|pet water bottles?|pet water and soda bottles?|plastic water bottles?|plastic soda bottles?)\b/i,
     itemName: "PET water & soda bottles", category: "Plastic",
     ideas: [
