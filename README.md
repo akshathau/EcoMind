@@ -1,90 +1,90 @@
-# EcoMind.AI
+# EcoMind — Give Waste a Second Life
 
-EcoMind.AI is a lightweight, responsive static website that helps people find practical reuse ideas and recycling guidance for everyday materials.
+EcoMind is a responsive, static website for exploring reuse ideas, checking general recycling guidance, and tracking activities in the current browser.
 
-**Live site:** [https://akshathau.github.io/EcoMind/](https://akshathau.github.io/EcoMind/)
+**Live website:** https://akshathau.github.io/EcoMind/
+**GitHub repository:** https://github.com/akshathau/EcoMind
 
-## What it does
+## Features
 
-- Offers seven reuse projects and recycling guidance for plastic, textiles, paper, glass, metal, wood, and rope/cordage.
-- Provides item-specific offline starter guides for common household waste, food scraps, textiles, electronics, and specialty items.
-- Accepts a written description or a selected material.
-- Lets visitors describe an item or submit a JPG, PNG, or WebP image (up to 4 MB) for tailored suggestions when the API is configured.
-- Tracks reused and recycled items, estimated waste diverted, and estimated CO2 avoided.
-- Saves each visitor's activity history in that browser's local storage.
-- Adapts to mobile and desktop screen sizes.
-
-## How it works
-
-The frontend is plain HTML, CSS, and JavaScript. When configured, it sends a description and optional image to a Cloudflare Worker that calls Workers AI and returns structured, object-specific suggestions. The Worker keeps the AI binding on the server and never exposes a provider key in browser code. AI suggestions are generated from the provided item; they are not live Google search results and currently do not include citations. Without the Worker URL, the site offers built-in material ideas, curated offline guides in `item-guides.js` for common paper, glass, metal, textile, food, electronics, and plastic items, and clearly labeled general starter guidance for other text descriptions. Photo identification requires the online AI service. The dashboard is local to each browser and is not shared between devices. CO2 figures are demonstration estimates, not independently verified measurements. Recycling guidance is general; visitors should check local rules.
-
-Google Fonts are loaded from Google's font CDN. If that service is unavailable, the page falls back to system fonts.
+- Built-in reuse ideas and recycling notes for plastic, paper, cardboard, textiles, glass, metal, wood, and rope.
+- Curated item-specific offline guidance in `item-guides.js`.
+- Optional Cloudflare Workers AI photo classification for six material classes: plastic, paper, cardboard, textile/clothes, glass, and metal.
+- A required material confirmation/correction step after photo analysis.
+- No confidence score is displayed. The configured model does not provide a calibrated probability score.
+- Clear error handling when the image service is not configured or unavailable. A photo preview by itself is never described as image analysis.
+- Step-by-step idea instructions, material-specific recycling guidance, and safety notes.
+- Activity history saved in browser local storage, with total reuse/recycling counts, user-entered weight, and category counts.
+- Responsive desktop and mobile layout.
 
 ## Project files
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Page content and structure |
-| `styles.css` | Responsive layout, colors, and visual styles |
-| `app.js` | Material ideas, form behavior, photo preview, and browser-local dashboard |
-| `item-guides.js` | Curated offline reuse and disposal guides matched to common item descriptions |
-| `api-config.js` | Public Worker URL configuration; leave blank until the API is deployed |
-| `worker/src/index.js` | Cloudflare Worker API, input validation, AI call, and response normalization |
-| `worker/wrangler.jsonc` | Worker AI binding, allowed origins, and request rate limit |
-| `.gitignore` | Ignores local secrets, keys, dependencies, and generated files |
+| `index.html` | Existing page structure and accessible controls |
+| `styles.css` | Existing responsive EcoMind design and visual styles |
+| `app.js` | Material ideas, photo flow, confirmation, activity logging, and dashboard |
+| `item-guides.js` | Curated offline guides for common objects |
+| `api-config.js` | Public Worker URL setting; contains no secret |
+| `worker/src/index.js` | Cloudflare Worker routes, validation, AI calls, and JSON responses |
+| `worker/wrangler.jsonc` | Worker name, Workers AI binding, CORS origins, and per-IP rate limit |
+| `.gitignore` | Excludes local secrets, dependencies, and generated files |
 
-## Enable tailored AI suggestions
+## Photo identification setup
 
-The GitHub Pages frontend cannot run server-side code. Deploy the separate Worker in `worker/` to Cloudflare, then point the static site at its public URL.
+GitHub Pages only serves the frontend. Genuine image analysis requires a separately deployed Cloudflare Worker with access to Workers AI.
 
-1. Install Node.js, open a terminal in the project, and run:
+1. Install a current Node.js release and authenticate Wrangler with the Cloudflare account that owns the site’s Worker.
+2. From the project folder, deploy the existing Worker:
 
-   ```bash
+   ```powershell
    cd worker
    npx wrangler login
    npx wrangler deploy
    ```
 
-2. The Worker uses the Cloudflare Workers AI binding and the `@cf/mistralai/mistral-small-3.1-24b-instruct` model for both text and image requests. The model accepts image inputs and structured JSON output. [Model details](https://developers.cloudflare.com/workers-ai/models/mistral-small-3.1-24b-instruct/)
-3. Copy the deployed `workers.dev` URL into `window.ECOMIND_API_URL` in `api-config.js` (for example, `https://ecomind-suggestions-api.<your-workers-subdomain>.workers.dev`). This is a public URL, not a secret.
-4. Push that `api-config.js` change to `main`. GitHub Pages will publish the frontend update. The Worker allows the EcoMind GitHub Pages origin and localhost development origins; change `ALLOWED_ORIGINS` in `worker/wrangler.jsonc` only if the site uses another domain.
-5. Check the Worker health endpoint at `<workers.dev URL>/health`. It should return `{"ok":true,"aiReady":true}`. Then try descriptions such as “old phone” and test an image from the site.
+3. The Worker uses the server-side `AI` binding and the `@cf/mistralai/mistral-small-3.1-24b-instruct` model. It has no provider API key in frontend code. Review current model availability and Cloudflare account limits before deployment.
+4. Open `../api-config.js` and set `window.ECOMIND_API_URL` to the exact deployed `workers.dev` origin, for example `https://ecomind-suggestions-api.<your-workers-subdomain>.workers.dev`. Do not include a route, slash suffix, token, or secret.
+5. Commit and push the `api-config.js` change to `main`; GitHub Pages will publish it. The allowed production origin is already set to `https://akshathau.github.io`. Add a new exact origin to `ALLOWED_ORIGINS` in `wrangler.jsonc` and redeploy if you use a custom domain.
+6. Open `<Worker URL>/health`. A configured deployment should respond with `{"ok":true,"aiReady":true}`. The frontend calls `/api/identify` for photos and `/api/suggest` for text suggestions.
+7. Test a photo in the live site. It should show “Photo analysis complete,” a best-match material, and a confirmation menu. If the Worker is unreachable, the page reports an error and does not claim the photo was identified. A manually selected material can still be used to get the built-in ideas.
 
-Workers AI currently publishes a free daily allocation of 10,000 Neurons. Usage above that requires a Workers Paid plan and is billed; requests will fail after the free limit on a Free plan. Review [current pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and your Cloudflare account’s billing settings before enabling paid usage. The Worker also applies an approximate per-IP limit of 8 suggestion requests per minute, per Cloudflare location; rate limits are not a strict global spending cap.
+The Worker allows JPEG, PNG, and WebP data URLs up to 4 MB, checks request size and format, restricts browser origins, and applies an 8-request-per-minute per-IP rate limit. The image is sent to Cloudflare for analysis and is not stored by EcoMind. Avoid uploading private or sensitive images. Cloudflare plan limits and any applicable AI usage charges depend on the account; review the current Cloudflare dashboard and pricing before enabling paid usage.
+
+## Dashboard and environmental figures
+
+Activity records are stored only in the visitor’s browser and are not synchronized to another device. The dashboard counts confirmed reuse and recycling activities by material. Weight is the amount entered by the visitor; it is not independently measured. EcoMind does not calculate CO₂ savings or claim an emissions benefit because it has no documented, item-specific calculation method.
 
 ## Run locally
 
-No dependencies or build step are required. From the project directory, start a simple static server:
+No build step is required for the static frontend. From the project root, run:
 
-```bash
+```powershell
 python -m http.server 8000
 ```
 
-Then open [http://localhost:8000](http://localhost:8000). If Python is not installed, open the folder in an editor with a static-site preview extension, such as Live Server in Visual Studio Code.
+Then open http://localhost:8000. The Worker’s configured origins include `http://localhost:8000` and `http://127.0.0.1:8000`.
 
-## Publish and update the site
+## Publish updates
 
-The site is hosted with GitHub Pages from the `main` branch and the repository root. There is no build command or output folder.
+The public site uses GitHub Pages from the `main` branch and repository root. From the project root:
 
-To publish future changes from a local checkout:
-
-```bash
-git add .
-git commit -m "Describe the change"
+```powershell
+git add index.html styles.css app.js item-guides.js api-config.js worker README.md
+git commit -m "Fix photo material identification"
 git push origin main
 ```
 
-GitHub Pages automatically starts a deployment after a push to `main`. Check **Actions** in the [EcoMind repository](https://github.com/akshathau/EcoMind/actions) and wait for the **pages build and deployment** run to succeed. The published site is at [https://akshathau.github.io/EcoMind/](https://akshathau.github.io/EcoMind/).
+Check the repository’s **Actions** tab for the Pages deployment. The live page is https://akshathau.github.io/EcoMind/.
 
-To configure hosting in GitHub, open the repository's **Settings > Pages** and set **Source** to **Deploy from a branch**, **Branch** to **main**, and the folder to **/(root)**, then save. GitHub Pages must be enabled for the repository. The default `github.io` domain supports HTTPS.
+## Safety and privacy
 
-## Privacy and safety notes
-
-- Do not commit passwords, API keys, private certificates, or `.env` files. The provided `.gitignore` excludes common local secret and generated-file patterns.
-- When the API URL is configured, the selected photo is sent to Cloudflare for analysis. EcoMind does not save uploaded photos. Avoid uploading images containing private or sensitive information.
-- Activity descriptions, notes, and totals stay in the visitor's browser storage. Clearing browser site data removes that local history; the dashboard also has a **Clear my local history** control.
-- The site has no server-side accounts, database, or synchronization.
+- Never put Cloudflare API tokens, passwords, or private credentials in frontend files or commit them to GitHub. `api-config.js` contains only a public service URL.
+- Photo uploads are sent to the configured Cloudflare Worker for processing and are not saved by EcoMind.
+- Reuse ideas are suggestions; inspect item condition and follow the stated precautions.
+- Recycling acceptance varies by location. Confirm current instructions with the local waste service or collection provider.
+- Activity descriptions, notes, and totals remain in local browser storage. Clearing site data or using the dashboard’s clear control removes them.
 
 ## License
 
-No license is currently included. Add a `LICENSE` file before reusing or distributing this project under specific terms.
+No license is included. Add a `LICENSE` file before redistributing the project under specific terms.
